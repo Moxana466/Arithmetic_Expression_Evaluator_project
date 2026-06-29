@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Compiler Theory & Viva Prep{% endblock %}
+
+{% block content %}
+<div class="theory-container animate-slide-up">
+    <!-- Quick Search / Header -->
+    <div class="theory-header card glass">
+        <h2>Learn Compiler Phases</h2>
+        <p>A reference guide to understand the math and engineering behind compiler designs. Perfect for viva reviews and exams!</p>
+    </div>
+
+    <!-- Theory Stepper -->
+    <div class="theory-accordion">
+        <!-- 1. Lexical Analysis -->
+        <details class="theory-step card glass" open>
+            <summary class="step-summary">
+                <span class="step-badge">Phase 1</span>
+                <h3>Lexical Analysis (Tokenization)</h3>
+                <span class="arrow-indicator">▼</span>
+            </summary>
+            <div class="step-content">
+                <p>
+                    The <strong>Lexical Analyzer (Lexer)</strong> scans the raw source code text character-by-character and groups them into meaningful sequences called <strong>lexemes</strong>. Each lexeme is mapped to a predefined <strong>Token</strong>.
+                </p>
+                <div class="theory-details-grid">
+                    <div>
+                        <h4>Key Concepts:</h4>
+                        <ul>
+                            <li><strong>Regular Expressions (Regex):</strong> Used to match patterns (e.g. <code>[0-9]+</code> for numbers, <code>[a-zA-Z_][a-zA-Z0-9_]*</code> for identifiers).</li>
+                            <li><strong>Finite Automata (DFA/NFA):</strong> State machines built to recognize tokens.</li>
+                        </ul>
+                    </div>
+                    <div class="theory-example-box">
+                        <h4>Example:</h4>
+                        <p>Input: <code>x = 5.2 + 3</code></p>
+                        <p>Tokens: <code>[ID('x'), OP('='), NUM('5.2'), OP('+'), NUM('3')]</code></p>
+                    </div>
+                </div>
+            </div>
+        </details>
+
+        <!-- 2. Syntax Analysis -->
+        <details class="theory-step card glass">
+            <summary class="step-summary">
+                <span class="step-badge">Phase 2</span>
+                <h3>Syntax Analysis (Parsing)</h3>
+                <span class="arrow-indicator">▼</span>
+            </summary>
+            <div class="step-content">
+                <p>
+                    The <strong>Syntax Analyzer (Parser)</strong> takes the tokens produced by the lexer and checks if they form valid statements according to the language's grammar rules. It outputs a tree representation of the expression, known as the <strong>Abstract Syntax Tree (AST)</strong>.
+                </p>
+                <div class="theory-details-grid">
+                    <div>
+                        <h4>Grammar & Parsing Algorithms:</h4>
+                        <ul>
+                            <li><strong>Context-Free Grammars (CFG):</strong> Set of mathematical rules defining the structure of statements (usually in Backus-Naur Form).</li>
+                            <li><strong>Top-Down Parsing (LL):</strong> Builds the parse tree from the root down. Recursive Descent is a standard LL parser.</li>
+                            <li><strong>Bottom-Up Parsing (LR/LALR):</strong> Groups tokens into larger components from leaves to root.</li>
+                            <li><strong>Operator Precedence:</strong> Binds expressions correctly based on mathematical order (e.g. <code>*</code> binds tighter than <code>+</code>).</li>
+                        </ul>
+                    </div>
+                    <div class="theory-example-box">
+                        <h4>CFG for Expression Parsing:</h4>
+                        <pre><code>E -> E + T | T
+T -> T * F | F
+F -> ( E ) | id | num</code></pre>
+                    </div>
+                </div>
+            </div>
+        </details>
+
+        <!-- 3. Semantic Analysis -->
+        <details class="theory-step card glass">
+            <summary class="step-summary">
+                <span class="step-badge">Phase 3</span>
+                <h3>Semantic Analysis</h3>
+                <span class="arrow-indicator">▼</span>
+            </summary>
+            <div class="step-content">
+                <p>
+                    The <strong>Semantic Analyzer</strong> ensures that statements which are syntactically correct actually make sense (logic verification). It handles symbol tables and flags logical/type issues.
+                </p>
+                <div class="theory-details-grid">
+                    <div>
+                        <h4>Static Checking:</h4>
+                        <ul>
+                            <li><strong>Type Checking:</strong> Ensures operands have matching types (e.g. cannot add float to string in strict languages).</li>
+                            <li><strong>Variable Bindings:</strong> Checks if variables are initialized or declared before use.</li>
+                            <li><strong>Division by Zero:</strong> Flags static constant expressions dividing by zero.</li>
+                        </ul>
+                    </div>
+                    <div class="theory-example-box">
+                        <h4>Examples of Semantic Errors:</h4>
+                        <ul>
+                            <li><code>a + 5</code> (Semantic error if <code>a</code> is uninitialized)</li>
+                            <li><code>10 / 0</code> (Static division by zero check)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </details>
+
+        <!-- 4. Intermediate Code Generation -->
+        <details class="theory-step card glass">
+            <summary class="step-summary">
+                <span class="step-badge">Phase 4</span>
+                <h3>Intermediate Code Generation (ICG)</h3>
+                <span class="arrow-indicator">▼</span>
+            </summary>
+            <div class="step-content">
+                <p>
+                    Compilers generate a machine-independent lower-level representation of source code. This intermediate representation (IR) is easy to optimize and translate into target machine instructions.
+                </p>
+                <div class="theory-details-grid">
+                    <div>
+                        <h4>Three-Address Code (TAC):</h4>
+                        <p>A sequence of statements of the form <code>x = y op z</code>. No more than one operator is allowed per statement.</p>
+                        <h4>Storage Structures:</h4>
+                        <ul>
+                            <li><strong>Quadruples:</strong> Records with four fields: <code>(op, arg1, arg2, result)</code>.</li>
+                            <li><strong>Triples:</strong> Records with three fields: <code>(op, arg1, arg2)</code>. Previous steps are referenced using their index (e.g. <code>(0)</code>).</li>
+                            <li><strong>Indirect Triples:</strong> Pointers to a triples table, allowing instruction reordering easily.</li>
+                        </ul>
+                    </div>
+                    <div class="theory-example-box">
+                        <h4>TAC for <code>a + b * c</code>:</h4>
+                        <pre><code>t0 = b * c
+t1 = a + t0</code></pre>
+                    </div>
+                </div>
+            </div>
+        </details>
+
+        <!-- 5. Code Optimization -->
+        <details class="theory-step card glass">
+            <summary class="step-summary">
+                <span class="step-badge">Phase 5</span>
+                <h3>Code Optimization</h3>
+                <span class="arrow-indicator">▼</span>
+            </summary>
+            <div class="step-content">
+                <p>
+                    Optimization transforms code into a form that executes faster, consumes less memory, or runs more efficiently, without changing the program's actual logic.
+                </p>
+                <div class="theory-details-grid">
+                    <div>
+                        <h4>AST & TAC Optimization Rules:</h4>
+                        <ul>
+                            <li><strong>Constant Folding:</strong> Evaluates constant operations at compile-time (e.g. <code>2 + 3</code> is replaced by <code>5</code>).</li>
+                            <li><strong>Algebraic Simplification:</strong> Replaces algebraic identities with cheaper ones (e.g. <code>x * 1 -> x</code>, <code>x + 0 -> x</code>, <code>x * 0 -> 0</code>).</li>
+                            <li><strong>Dead Code Elimination:</strong> Removes operations whose outputs are never read.</li>
+                        </ul>
+                    </div>
+                    <div class="theory-example-box">
+                        <h4>Example:</h4>
+                        <p>Original: <code>x = y * 1 + (4 * 2)</code></p>
+                        <p>Optimized: <code>x = y + 8</code></p>
+                    </div>
+                </div>
+            </div>
+        </details>
+    </div>
+</div>
+{% endblock %}

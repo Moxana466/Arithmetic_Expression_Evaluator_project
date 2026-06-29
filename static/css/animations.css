@@ -1,0 +1,114 @@
+/* animations.css - Aesthetic transitions and visual keyframes */
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes gradientText {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+@keyframes pulseGlow {
+    0% {
+        box-shadow: 0 0 5px rgba(99, 102, 241, 0.4);
+    }
+    50% {
+        box-shadow: 0 0 20px rgba(99, 102, 241, 0.7);
+    }
+    100% {
+        box-shadow: 0 0 5px rgba(99, 102, 241, 0.4);
+    }
+}
+
+/* Classes to apply animations */
+.animate-slide-up {
+    animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-slide-in {
+    animation: slideIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-fade-in {
+    animation: fadeIn 0.4s ease-out forwards;
+}
+
+.animate-gradient-text {
+    background: linear-gradient(90deg, #818cf8, #c084fc, #f472b6, #818cf8);
+    background-size: 300% 300%;
+    animation: gradientText 8s ease infinite;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.animate-pulse-glow {
+    animation: pulseGlow 2s infinite ease-in-out;
+}
+
+/* Phase Node animation delay transitions */
+.pipeline-node {
+    transition: transform 0.2s ease;
+}
+
+.pipeline-node.active-node {
+    transform: scale(1.1);
+}
+
+.pipeline-node.active-node .node-circle {
+    box-shadow: 0 0 15px var(--accent-indigo);
+    border-color: var(--accent-indigo);
+}
+
+/* Micro animations for hovering elements */
+.card {
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s, background-color 0.3s;
+}
+
+.card:hover {
+    border-color: rgba(99, 102, 241, 0.25);
+}
+
+html.light .card:hover {
+    border-color: rgba(79, 70, 229, 0.15);
+}
+
+/* Stepwise highlights during evaluation animation */
+.step-highlight {
+    animation: stepGlow 1.5s infinite alternate;
+}
+
+@keyframes stepGlow {
+    from {
+        background-color: rgba(99, 102, 241, 0.05);
+        box-shadow: 0 0 5px rgba(99, 102, 241, 0.1);
+    }
+    to {
+        background-color: rgba(99, 102, 241, 0.15);
+        box-shadow: 0 0 15px rgba(99, 102, 241, 0.3);
+    }
+}

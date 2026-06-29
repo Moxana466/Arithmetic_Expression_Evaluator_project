@@ -1,0 +1,262 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-container animate-slide-up">
+    <!-- Stat Cards -->
+    <div class="metrics-grid">
+        <div class="metric-card card glass border-left-indigo">
+            <div class="metric-info">
+                <span class="metric-lbl">Total Expressions Compiled</span>
+                <span class="metric-val">{{ stats.total_compiled }}</span>
+            </div>
+            <div class="metric-icon bg-indigo-light">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon-svg text-indigo"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            </div>
+        </div>
+
+        <div class="metric-card card glass border-left-emerald">
+            <div class="metric-info">
+                <span class="metric-lbl">Average AST Height</span>
+                <span class="metric-val">{{ stats.avg_complexity }}</span>
+            </div>
+            <div class="metric-icon bg-emerald-light">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon-svg text-emerald"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 14 14"/></svg>
+            </div>
+        </div>
+
+        <div class="metric-card card glass border-left-amber">
+            <div class="metric-info">
+                <span class="metric-lbl">Fastest Compilation</span>
+                <span class="metric-val">{{ stats.fastest_compile }} ms</span>
+            </div>
+            <div class="metric-icon bg-amber-light">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon-svg text-amber"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </div>
+        </div>
+
+        <div class="metric-card card glass border-left-rose">
+            <div class="metric-info">
+                <span class="metric-lbl">Longest Expression</span>
+                <span class="metric-val">{{ stats.longest_expression }} chars</span>
+            </div>
+            <div class="metric-icon bg-rose-light">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon-svg text-rose"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gamification & Level Progression -->
+    <div class="dashboard-row">
+        <!-- Level Progress Card -->
+        <div class="dashboard-col card glass gamification-card">
+            <h3>Compiler Level & Badges</h3>
+            <div class="level-progress-container">
+                <div class="level-info">
+                    <span class="current-lvl-lbl">Current Rank: <strong id="dash-level-text">Beginner</strong></span>
+                    <span class="next-lvl-lbl" id="dash-next-text">Next Rank: Intermediate (2/10 compiles)</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="dash-level-progress" style="width: 0%;"></div>
+                </div>
+            </div>
+            
+            <h4>Badges Unlocked</h4>
+            <div class="badges-list">
+                <div class="badge-item locked" id="badge-first">
+                    <div class="badge-icon">🚀</div>
+                    <div class="badge-details">
+                        <h5>Hello Compiler</h5>
+                        <p>Compile your first expression</p>
+                    </div>
+                </div>
+                <div class="badge-item locked" id="badge-vars">
+                    <div class="badge-icon">📦</div>
+                    <div class="badge-details">
+                        <h5>Memory Manager</h5>
+                        <p>Compile an expression using variables</p>
+                    </div>
+                </div>
+                <div class="badge-item locked" id="badge-opt">
+                    <div class="badge-icon">⚡</div>
+                    <div class="badge-details">
+                        <h5>Speed Optimizer</h5>
+                        <p>Compile an expression optimized by Constant Folding</p>
+                    </div>
+                </div>
+                <div class="badge-item locked" id="badge-graph">
+                    <div class="badge-icon">📈</div>
+                    <div class="badge-details">
+                        <h5>Graph Artist</h5>
+                        <p>Compile an expression and plot its graph</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Logs / Achievements -->
+        <div class="dashboard-col card glass stats-card">
+            <h3>Performance Analysis</h3>
+            <p>Execution breakdown of compiler phases over your last expressions:</p>
+            <canvas id="performance-chart" height="220" style="margin-top: 15px; width: 100%; border-radius: 8px; background: rgba(0, 0, 0, 0.2);"></canvas>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Retrieve and compute badges/ranks based on localStorage stats
+        const compileCount = parseInt(localStorage.getItem('compilerx_compile_count') || '0');
+        const levelText = document.getElementById('dash-level-text');
+        const nextText = document.getElementById('dash-next-text');
+        const progressFill = document.getElementById('dash-level-progress');
+        
+        let rank = 'Beginner';
+        let progress = 0;
+        let nextRank = 'Intermediate';
+        let reqCompiles = 10;
+        
+        if (compileCount >= 30) {
+            rank = 'Expert';
+            nextRank = 'None';
+            progress = 100;
+            reqCompiles = 30;
+        } else if (compileCount >= 10) {
+            rank = 'Intermediate';
+            nextRank = 'Expert';
+            progress = ((compileCount - 10) / 20) * 100;
+            reqCompiles = 30;
+        } else {
+            rank = 'Beginner';
+            nextRank = 'Intermediate';
+            progress = (compileCount / 10) * 100;
+            reqCompiles = 10;
+        }
+        
+        levelText.textContent = rank;
+        if (nextRank === 'None') {
+            nextText.textContent = "You've unlocked the highest rank! Master of Compilers.";
+        } else {
+            nextText.textContent = `Next Rank: ${nextRank} (${compileCount}/${reqCompiles} compiles)`;
+        }
+        progressFill.style.width = `${progress}%`;
+        
+        // Badges check
+        if (compileCount > 0) {
+            document.getElementById('badge-first').classList.remove('locked');
+        }
+        if (localStorage.getItem('compilerx_badge_vars') === 'true') {
+            document.getElementById('badge-vars').classList.remove('locked');
+        }
+        if (localStorage.getItem('compilerx_badge_opt') === 'true') {
+            document.getElementById('badge-opt').classList.remove('locked');
+        }
+        if (localStorage.getItem('compilerx_badge_graph') === 'true') {
+            document.getElementById('badge-graph').classList.remove('locked');
+        }
+        
+        // Draw Performance Chart using Canvas
+        drawChart();
+    });
+
+    function drawChart() {
+        const canvas = document.getElementById('performance-chart');
+        const ctx = canvas.getContext('2d');
+        
+        // Simple manual line plot for phase execution times
+        // In actual app, we can fetch the last 5 compiles performance metrics
+        fetch('/api/history')
+            .then(res => res.json())
+            .then(history => {
+                if (history.length === 0) {
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '14px Outfit';
+                    ctx.fillText('No compilation data to display. Compile expressions to view analysis.', 20, 110);
+                    return;
+                }
+                
+                // Get the last 5 compiles
+                const last5 = history.slice(0, 5).reverse();
+                
+                // Fetch full details of these last 5 to get their performance metrics
+                const promises = last5.map(item => fetch(`/api/history/${item.id}`).then(res => res.json()));
+                
+                Promise.all(promises).then(details => {
+                    const dataPoints = details.map(d => d.performance?.total_time || 0);
+                    const labels = details.map(d => d.expression.substring(0, 12) + (d.expression.length > 12 ? '...' : ''));
+                    
+                    // Render line chart
+                    const padding = 40;
+                    const w = canvas.width - padding * 2;
+                    const h = canvas.height - padding * 2;
+                    
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    
+                    // Draw grid and axis
+                    ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+                    ctx.lineWidth = 1;
+                    
+                    // Draw horizontal lines
+                    for (let i = 0; i <= 4; i++) {
+                        const y = padding + (h / 4) * i;
+                        ctx.beginPath();
+                        ctx.moveTo(padding, y);
+                        ctx.lineTo(canvas.width - padding, y);
+                        ctx.stroke();
+                    }
+                    
+                    const maxVal = Math.max(...dataPoints, 0.5); // avoid 0 height
+                    
+                    // Draw points & lines
+                    ctx.beginPath();
+                    ctx.lineWidth = 3;
+                    ctx.strokeStyle = '#6366f1';
+                    
+                    details.forEach((d, idx) => {
+                        const val = d.performance?.total_time || 0;
+                        const x = padding + (w / Math.max(details.length - 1, 1)) * idx;
+                        const y = canvas.height - padding - (val / maxVal) * h;
+                        
+                        if (idx === 0) {
+                            ctx.moveTo(x, y);
+                        } else {
+                            ctx.lineTo(x, y);
+                        }
+                    });
+                    ctx.stroke();
+                    
+                    // Draw nodes & labels
+                    details.forEach((d, idx) => {
+                        const val = d.performance?.total_time || 0;
+                        const x = padding + (w / Math.max(details.length - 1, 1)) * idx;
+                        const y = canvas.height - padding - (val / maxVal) * h;
+                        
+                        // Draw outer glow circle
+                        ctx.beginPath();
+                        ctx.arc(x, y, 6, 0, Math.PI * 2);
+                        ctx.fillStyle = '#818cf8';
+                        ctx.fill();
+                        
+                        ctx.beginPath();
+                        ctx.arc(x, y, 3, 0, Math.PI * 2);
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fill();
+                        
+                        // Label
+                        ctx.fillStyle = '#94a3b8';
+                        ctx.font = '10px Outfit';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(labels[idx], x, canvas.height - 15);
+                        
+                        // Value above node
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillText(`${val.toFixed(2)}ms`, x, y - 10);
+                    });
+                });
+            });
+    }
+</script>
+{% endblock %}

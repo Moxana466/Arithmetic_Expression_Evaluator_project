@@ -1,0 +1,416 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Compiler IDE{% endblock %}
+
+{% block content %}
+<div class="ide-container animate-slide-in">
+    <!-- Left Column: Editor and Console -->
+    <div class="editor-side">
+        <!-- Editor Card -->
+        <div class="card glass editor-card">
+            <div class="editor-header-tabs">
+                <span class="tab-active">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="tab-icon"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    main.expr
+                </span>
+                <span class="editor-shortcuts">Ctrl + Enter to Compile</span>
+            </div>
+            
+            <div class="editor-workspace">
+                <!-- Line Numbers -->
+                <div class="line-numbers" id="line-numbers">
+                    <div>1</div>
+                </div>
+                <!-- Textarea Editor with Syntax Highlighting Overlay capability -->
+                <div class="textarea-container">
+                    <textarea id="expression-input" class="code-font" spellcheck="false" placeholder="// Enter expression, e.g.\na = 5\nb = 7\n(a + b) * 3 - (12 / 4)"></textarea>
+                    <pre id="highlighting-overlay" class="code-font" aria-hidden="true"><code></code></pre>
+                </div>
+            </div>
+            
+            <div class="editor-actions">
+                <button id="compile-btn" class="btn btn-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    <span>Compile</span>
+                </button>
+                <button id="reset-btn" class="btn btn-secondary">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                    <span>Reset</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Terminal Console Card -->
+        <div class="card glass console-card">
+            <div class="console-header">
+                <h3>Compiler Console</h3>
+                <button id="clear-console-btn" class="console-clear-btn">Clear</button>
+            </div>
+            <div class="console-body code-font" id="compiler-console">
+                <div class="console-line system-msg">> Ready for compilation. Enter an expression and click Compile.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Pipeline and Results -->
+    <div class="results-side">
+        <!-- Pipeline Progress Indicator -->
+        <div class="card glass pipeline-card">
+            <h3>Compiler Pipeline</h3>
+            <div class="pipeline-pipeline">
+                <div class="pipeline-node" id="node-lex" data-phase="Lexical">
+                    <div class="node-circle"></div>
+                    <span class="node-label">Lexer</span>
+                </div>
+                <div class="pipeline-line"></div>
+                <div class="pipeline-node" id="node-parse" data-phase="Syntax">
+                    <div class="node-circle"></div>
+                    <span class="node-label">Parser</span>
+                </div>
+                <div class="pipeline-line"></div>
+                <div class="pipeline-node" id="node-semantic" data-phase="Semantic">
+                    <div class="node-circle"></div>
+                    <span class="node-label">Semantic</span>
+                </div>
+                <div class="pipeline-line"></div>
+                <div class="pipeline-node" id="node-opt" data-phase="Optimization">
+                    <div class="node-circle"></div>
+                    <span class="node-label">Optimizer</span>
+                </div>
+                <div class="pipeline-line"></div>
+                <div class="pipeline-node" id="node-eval" data-phase="Evaluation">
+                    <div class="node-circle"></div>
+                    <span class="node-label">Evaluator</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs Navigation -->
+        <div class="tabs-nav-container">
+            <div class="tabs-nav" id="results-tabs">
+                <button class="tab-btn active" data-target="tab-lex">Tokens</button>
+                <button class="tab-btn" data-target="tab-parse">AST Tree</button>
+                <button class="tab-btn" data-target="tab-ir">Intermediate Code</button>
+                <button class="tab-btn" data-target="tab-opt">Optimizations</button>
+                <button class="tab-btn" data-target="tab-eval">Evaluation</button>
+                <button class="tab-btn" data-target="tab-graph" id="graph-tab-btn" style="display: none;">Function Plot</button>
+                <button class="tab-btn" data-target="tab-stats">Metrics</button>
+            </div>
+        </div>
+
+        <!-- Tabs Content -->
+        <div class="tab-contents" id="results-tab-contents">
+            
+            <!-- Tab: Tokens -->
+            <div class="tab-pane active" id="tab-lex">
+                <div class="card glass pane-card">
+                    <h4>Lexical Analysis (Token Stream)</h4>
+                    <div class="table-wrapper">
+                        <table class="data-table" id="tokens-table">
+                            <thead>
+                                <tr>
+                                    <th>Lexeme</th>
+                                    <th>Token Type</th>
+                                    <th>Line</th>
+                                    <th>Column</th>
+                                    <th>Visual Color</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="5" class="table-no-data">No compilation executed yet.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: AST Tree -->
+            <div class="tab-pane" id="tab-parse">
+                <div class="card glass pane-card">
+                    <div class="ast-header">
+                        <h4>Abstract Syntax Tree (AST)</h4>
+                        <div class="tree-legend">
+                            <span class="legend-item"><span class="legend-color num-color"></span> Constant</span>
+                            <span class="legend-item"><span class="legend-color op-color"></span> Operator</span>
+                            <span class="legend-item"><span class="legend-color var-color"></span> Variable</span>
+                        </div>
+                    </div>
+                    <div class="ast-tree-container">
+                        <svg id="ast-svg" width="100%" height="400px"></svg>
+                        <div class="ast-node-info-popup" id="ast-node-popup" style="display: none;">
+                            <h5 id="popup-node-title">Node details</h5>
+                            <p id="popup-node-desc">Description</p>
+                            <span id="popup-node-pos">L:1 C:1</span>
+                        </div>
+                    </div>
+                    
+                    <div class="syntax-info-box" style="margin-top: 15px;">
+                        <h5>Postfix & Prefix Notation</h5>
+                        <p><strong>Postfix:</strong> <code id="postfix-output">-</code></p>
+                        <p><strong>Prefix:</strong> <code id="prefix-output">-</code></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Intermediate Code -->
+            <div class="tab-pane" id="tab-ir">
+                <div class="card glass pane-card">
+                    <h4>Intermediate Code Representations</h4>
+                    
+                    <div class="tac-grid">
+                        <div class="tac-box">
+                            <h5>Three-Address Code (TAC)</h5>
+                            <pre class="code-font" id="tac-output">// Generated TAC will appear here</pre>
+                        </div>
+                        
+                        <div class="tac-box">
+                            <h5>Symbol Table</h5>
+                            <div class="table-wrapper">
+                                <table class="data-table" id="symbol-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Variable</th>
+                                            <th>Value</th>
+                                            <th>Type</th>
+                                            <th>Scope</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td colspan="4" class="table-no-data">No variables stored.</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <h5 style="margin-top: 20px; margin-bottom: 8px;">Quadruples Table</h5>
+                    <div class="table-wrapper">
+                        <table class="data-table" id="quads-table">
+                            <thead>
+                                <tr>
+                                    <th>Index</th>
+                                    <th>Operator</th>
+                                    <th>Argument 1</th>
+                                    <th>Argument 2</th>
+                                    <th>Result</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td colspan="5" class="table-no-data">No quadruples generated.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h5 style="margin-top: 20px; margin-bottom: 8px;">Triples Table</h5>
+                    <div class="table-wrapper">
+                        <table class="data-table" id="triples-table">
+                            <thead>
+                                <tr>
+                                    <th>Index</th>
+                                    <th>Operator</th>
+                                    <th>Argument 1</th>
+                                    <th>Argument 2</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td colspan="4" class="table-no-data">No triples generated.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <h5 style="margin-top: 20px; margin-bottom: 8px;">Indirect Triples</h5>
+                    <div class="tac-grid">
+                        <div class="tac-box">
+                            <h6>Statement Pointers</h6>
+                            <pre class="code-font" id="indirect-pointers">// Pointers</pre>
+                        </div>
+                        <div class="tac-box">
+                            <h6>Indirect Triples Table</h6>
+                            <div class="table-wrapper">
+                                <table class="data-table" id="indirect-triples-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Index</th>
+                                            <th>Operator</th>
+                                            <th>Argument 1</th>
+                                            <th>Argument 2</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td colspan="4" class="table-no-data">No table compiled.</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Optimizations -->
+            <div class="tab-pane" id="tab-opt">
+                <div class="card glass pane-card">
+                    <h4>Optimizer Simplifications</h4>
+                    <p class="section-desc">CompilerX optimizes the AST by resolving constants (Constant Folding) and simplifying expressions (Algebraic Identities).</p>
+                    
+                    <div class="table-wrapper">
+                        <table class="data-table" id="optimizations-table">
+                            <thead>
+                                <tr>
+                                    <th>Original Node</th>
+                                    <th>Optimized Node</th>
+                                    <th>Simplification Rule Applied</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td colspan="3" class="table-no-data">No optimizations recorded.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Evaluation -->
+            <div class="tab-pane" id="tab-eval">
+                <div class="card glass pane-card">
+                    <div class="evaluation-header">
+                        <h4>Step-by-Step Expression Reduction</h4>
+                        <div class="eval-controls">
+                            <button id="eval-prev" class="btn btn-secondary btn-sm" disabled>Prev</button>
+                            <button id="eval-play" class="btn btn-primary btn-sm" disabled>Play</button>
+                            <button id="eval-next" class="btn btn-secondary btn-sm" disabled>Next</button>
+                        </div>
+                    </div>
+                    
+                    <div class="evaluation-viewport">
+                        <div class="evaluation-expr-container" id="eval-expr-display">
+                            <!-- Expressions will show up here -->
+                            <div class="no-eval-msg">Compile an expression to start execution tracing.</div>
+                        </div>
+                        <div class="evaluation-log" id="eval-description-display">
+                            <!-- Trace logs will render here -->
+                        </div>
+                    </div>
+
+                    <div class="ai-explanation-box card border-left-indigo" style="margin-top: 20px;">
+                        <h5>
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="badge-icon-svg text-indigo" style="width: 18px; height: 18px; margin-right: 6px;"><path d="M12 2a10 10 0 0 1 10 10c0 5.523-4.477 10-10 10S2 17.523 2 12A10 10 0 0 1 12 2z"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            AI Tutor Compiler Explanation
+                        </h5>
+                        <div class="ai-explanation-body" id="ai-explanation">
+                            No active session. Please compile a valid math expression to get an explanation.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Function Plot -->
+            <div class="tab-pane" id="tab-graph">
+                <div class="card glass pane-card">
+                    <h4>Interactive Function Grapher</h4>
+                    <p class="section-desc">Plotted graph of independent variable <code>x</code>. Hover mouse on coordinate system to explore points.</p>
+                    
+                    <div class="graph-plotter-container">
+                        <canvas id="graph-canvas" width="600" height="400"></svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Performance & Complexity Metrics -->
+            <div class="tab-pane" id="tab-stats">
+                <div class="card glass pane-card">
+                    <h4>Performance & Complexity Metrics</h4>
+                    
+                    <div class="stats-grids">
+                        <div class="stats-box">
+                            <h5>Performance Meter</h5>
+                            <div class="perf-bar-group">
+                                <label>Lexical Analysis (Lexer)</label>
+                                <div class="perf-bar-bg"><div class="perf-bar-fill" id="perf-fill-lex" style="width: 0%;"></div></div>
+                                <span class="perf-time" id="perf-time-lex">0 ms</span>
+                            </div>
+                            <div class="perf-bar-group">
+                                <label>Syntax Analysis (Parser)</label>
+                                <div class="perf-bar-bg"><div class="perf-bar-fill" id="perf-fill-parse" style="width: 0%;"></div></div>
+                                <span class="perf-time" id="perf-time-parse">0 ms</span>
+                            </div>
+                            <div class="perf-bar-group">
+                                <label>Semantic Check</label>
+                                <div class="perf-bar-bg"><div class="perf-bar-fill" id="perf-fill-semantic" style="width: 0%;"></div></div>
+                                <span class="perf-time" id="perf-time-semantic">0 ms</span>
+                            </div>
+                            <div class="perf-bar-group">
+                                <label>Optimization</label>
+                                <div class="perf-bar-bg"><div class="perf-bar-fill" id="perf-fill-opt" style="width: 0%;"></div></div>
+                                <span class="perf-time" id="perf-time-opt">0 ms</span>
+                            </div>
+                            <div class="perf-bar-group">
+                                <label>Evaluation</label>
+                                <div class="perf-bar-bg"><div class="perf-bar-fill" id="perf-fill-eval" style="width: 0%;"></div></div>
+                                <span class="perf-time" id="perf-time-eval">0 ms</span>
+                            </div>
+                            <div class="perf-total">
+                                <strong>Total Compilation Time:</strong>
+                                <span id="perf-time-total">0 ms</span>
+                            </div>
+                        </div>
+
+                        <div class="stats-box">
+                            <h5>Expression Complexity</h5>
+                            <ul class="complexity-list">
+                                <li>
+                                    <span class="complexity-lbl">AST Tree Height</span>
+                                    <span class="complexity-val" id="comp-val-height">-</span>
+                                </li>
+                                <li>
+                                    <span class="complexity-lbl">AST Tree Depth</span>
+                                    <span class="complexity-val" id="comp-val-depth">-</span>
+                                </li>
+                                <li>
+                                    <span class="complexity-lbl">Total AST Nodes</span>
+                                    <span class="complexity-val" id="comp-val-nodes">-</span>
+                                </li>
+                                <li>
+                                    <span class="complexity-lbl">Operators Count</span>
+                                    <span class="complexity-val" id="comp-val-ops">-</span>
+                                </li>
+                                <li>
+                                    <span class="complexity-lbl">Operands Count</span>
+                                    <span class="complexity-val" id="comp-val-operands">-</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="report-download-box" style="margin-top: 25px;">
+                        <h5>Download Compilation Report</h5>
+                        <p>Export all outputs, parse tables, code and evaluations in standard formats:</p>
+                        <div class="download-buttons">
+                            <button class="btn btn-secondary btn-download" onclick="downloadReport('txt')">
+                                <span>Download Plain Text</span>
+                            </button>
+                            <button class="btn btn-secondary btn-download" onclick="downloadReport('json')">
+                                <span>Download JSON</span>
+                            </button>
+                            <button class="btn btn-primary btn-download" onclick="downloadReport('pdf')">
+                                <span>Download PDF Report</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<!-- Load JS Modules -->
+<script src="{{ url_for('static', filename='js/parser.js') }}"></script>
+<script src="{{ url_for('static', filename='js/tree.js') }}"></script>
+<script src="{{ url_for('static', filename='js/graph.js') }}"></script>
+<script src="{{ url_for('static', filename='js/history.js') }}"></script>
+<script src="{{ url_for('static', filename='js/compiler.js') }}"></script>
+{% endblock %}

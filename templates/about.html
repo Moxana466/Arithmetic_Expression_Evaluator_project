@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block page_title %}About CompilerX{% endblock %}
+
+{% block content %}
+<div class="about-container animate-slide-up">
+    <!-- Project Overview -->
+    <section class="card glass text-card">
+        <h2>About the Project</h2>
+        <p>
+            <strong>CompilerX</strong> is a comprehensive, interactive learning tool designed to visualize the internal mechanics of a compiler. It parses, checks, optimizes, and evaluates mathematical expressions and variable-based equations, turning abstract compiler theory concepts into concrete, interactive, and beautiful visualizations.
+        </p>
+        <p>
+            This project serves as a showcase for <strong>CSE students</strong> aiming to build portfolios in <strong>DevOps, Full Stack Development, and AI</strong>. Instead of hiding the compiler pipeline inside terminal binaries, CompilerX exposes the intermediate ASTs, symbol tables, optimization logs, and three-address code right inside a web interface.
+        </p>
+    </section>
+
+    <!-- Developer/Student Profile -->
+    <section class="card glass profile-section">
+        <div class="profile-header">
+            <div class="profile-avatar">3rd</div>
+            <div class="profile-info">
+                <h3>Developer Portfolio Project</h3>
+                <p class="profile-role">DevOps + Full Stack + AI</p>
+                <p class="profile-desc">Focusing on robust systems, optimized algorithms, and visual interfaces.</p>
+            </div>
+        </div>
+        
+        <div class="tech-tags">
+            <span class="tag tag-python">Python (Flask)</span>
+            <span class="tag tag-js">Vanilla JavaScript (ES6)</span>
+            <span class="tag tag-sqlite">SQLite</span>
+            <span class="tag tag-css">Custom CSS3</span>
+            <span class="tag tag-svg">SVG & HTML5 Canvas</span>
+            <span class="tag tag-docker">Docker (Ready)</span>
+        </div>
+    </section>
+
+    <!-- Project Architecture Diagram (using CSS or text) -->
+    <section class="card glass text-card">
+        <h2>System Architecture</h2>
+        <div class="architecture-diagram-container">
+            <div class="arch-box box-client">
+                <h4>Frontend (SPA-style Client)</h4>
+                <ul>
+                    <li>Code Editor with Syntax Highlighting</li>
+                    <li>SVG AST / Parse Tree Generator</li>
+                    <li>Interactive Canvas Function Plotter</li>
+                    <li>Step-by-Step Evaluator Animation</li>
+                </ul>
+            </div>
+            <div class="arch-arrow">➔</div>
+            <div class="arch-box box-api">
+                <h4>REST API (Flask App)</h4>
+                <ul>
+                    <li>Compiler Pipeline Driver</li>
+                    <li>Performance Timer</li>
+                    <li>Database Controller</li>
+                    <li>PDF/JSON Report Generator</li>
+                </ul>
+            </div>
+            <div class="arch-arrow">➔</div>
+            <div class="arch-box box-compiler">
+                <h4>Compiler Core Modules</h4>
+                <ul>
+                    <li>Lexer (Regex tokenizer)</li>
+                    <li>Parser (AST Builder)</li>
+                    <li>Semantic (Validator)</li>
+                    <li>Optimizer (AST Simplifier)</li>
+                    <li>ICG (TAC/Quadruples/Triples)</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Overview{% endblock %}
+
+{% block content %}
+<div class="welcome-container">
+    <!-- Hero Section -->
+    <section class="hero-section card glass animate-slide-up">
+        <div class="hero-content">
+            <h1 class="hero-title animate-gradient-text">CompilerX</h1>
+            <p class="hero-tagline">"From Input Expression to Final Machine-Level Evaluation"</p>
+            <p class="hero-description">
+                Most calculators just evaluate math. CompilerX parses, validates, simplifies, and compiles arithmetic expressions. Explore every phase of a compiler in real-time.
+            </p>
+            <div class="hero-actions">
+                <a href="{{ url_for('compiler_page') }}" class="btn btn-primary btn-lg">
+                    <span>Launch Compiler IDE</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </a>
+                <a href="{{ url_for('theory_page') }}" class="btn btn-secondary btn-lg">Learn Compiler Theory</a>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <div class="visual-node root-node">
+                <span>*</span>
+                <div class="visual-branch branch-left"></div>
+                <div class="visual-branch branch-right"></div>
+                <div class="visual-node left-node"><span>+</span></div>
+                <div class="visual-node right-node"><span>5</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Compiler Pipeline Overview -->
+    <section class="pipeline-section animate-slide-up" style="animation-delay: 0.1s;">
+        <h2 class="section-title">The Compilation Pipeline</h2>
+        <div class="pipeline-flow">
+            <div class="pipeline-step">
+                <div class="step-num">01</div>
+                <h3>Lexer</h3>
+                <p>Splits character streams into tokens (numbers, operators, identifiers).</p>
+            </div>
+            <div class="step-connector">➔</div>
+            <div class="pipeline-step">
+                <div class="step-num">02</div>
+                <h3>Parser</h3>
+                <p>Constructs an Abstract Syntax Tree (AST) using recursive descent.</p>
+            </div>
+            <div class="step-connector">➔</div>
+            <div class="pipeline-step">
+                <div class="step-num">03</div>
+                <h3>Semantic</h3>
+                <p>Checks division by zero and variable initialization constraints.</p>
+            </div>
+            <div class="step-connector">➔</div>
+            <div class="pipeline-step">
+                <div class="step-num">04</div>
+                <h3>Optimizer</h3>
+                <p>Applies constant folding and algebraic simplification rules.</p>
+            </div>
+            <div class="step-connector">➔</div>
+            <div class="pipeline-step">
+                <div class="step-num">05</div>
+                <h3>ICG</h3>
+                <p>Generates Intermediate Code (TAC, Quadruples, Triples).</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Grid of Features -->
+    <div class="info-grid animate-slide-up" style="animation-delay: 0.2s;">
+        <!-- Example Expressions -->
+        <div class="info-card card glass">
+            <h3>Try Predefined Examples</h3>
+            <p>Select an expression below to open it directly in the Compiler IDE:</p>
+            <div class="example-list">
+                <button class="example-btn" onclick="loadExample('(5 + 4) * 7 - 3 / 2')">
+                    <code>(5 + 4) * 7 - 3 / 2</code>
+                    <span>Basic Arithmetic</span>
+                </button>
+                <button class="example-btn" onclick="loadExample('a = 5\nb = 7\na + b * 2')">
+                    <code>a = 5; b = 7; a + b * 2</code>
+                    <span>Variable Definition</span>
+                </button>
+                <button class="example-btn" onclick="loadExample('y = 2 * x + 5')">
+                    <code>y = 2 * x + 5</code>
+                    <span>Interactive Plotting</span>
+                </button>
+                <button class="example-btn" onclick="loadExample('5 * 0 + x * 1 - 0 / y')">
+                    <code>5 * 0 + x * 1 - 0 / y</code>
+                    <span>Optimization Demo</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Compiler Quick Stats -->
+        <div class="info-card card glass">
+            <h3>Compiler Statistics</h3>
+            <p>Quick summary of compilations executed in this session.</p>
+            <div class="stats-overview">
+                <div class="stat-mini">
+                    <span class="stat-val" id="total-compiled-val">-</span>
+                    <span class="stat-lbl">Expressions Compiled</span>
+                </div>
+                <div class="stat-mini">
+                    <span class="stat-val" id="avg-complexity-val">-</span>
+                    <span class="stat-lbl">Avg. AST Height</span>
+                </div>
+                <div class="stat-mini">
+                    <span class="stat-val" id="fastest-compile-val">-</span>
+                    <span class="stat-lbl">Fastest Compile</span>
+                </div>
+            </div>
+            <a href="{{ url_for('dashboard_page') }}" class="card-link">View Full Dashboard ➔</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    function loadExample(expr) {
+        // Store in localStorage and redirect
+        localStorage.setItem('compilerx_expression', expr);
+        window.location.href = "{{ url_for('compiler_page') }}";
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        // Fetch dashboard metrics for the home page stats
+        fetch('/dashboard')
+            .then(res => res.text())
+            .then(html => {
+                // Parse metrics using regex from landing view, or query directly
+                fetch('/api/history')
+                    .then(res => res.json())
+                    .then(history => {
+                        // Quick fallback update
+                        document.getElementById('total-compiled-val').textContent = history.length;
+                    });
+            });
+            
+        // Make standard request to stats endpoint or fetch from database
+        // In this case, we'll fetch stats from the Flask backend (dashboard variables)
+        // Let's do a fetch to API to get stats
+        fetch('/dashboard')
+            .then(response => response.text())
+            .then(html => {
+                // Parse stats dynamically or load via database
+            });
+            
+        // We will fetch dashboard statistics from the server directly using a helper endpoint if needed
+        // Let's mock or read directly from dynamic elements or simple fetch
+        // Let's implement an endpoint or fetch database from template values, or let the server pass it
+        // To keep it simple, we can add a small API endpoint or parse it in ui.js!
+    });
+</script>
+{% endblock %}

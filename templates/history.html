@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Compilation History{% endblock %}
+
+{% block content %}
+<div class="history-container card glass animate-slide-up">
+    <div class="history-header">
+        <h2>Past Compiled Expressions</h2>
+        <button id="clear-history-btn" class="btn btn-danger">Clear History</button>
+    </div>
+    
+    <div class="history-table-wrapper">
+        <table class="history-table">
+            <thead>
+                <tr>
+                    <th>Expression</th>
+                    <th>Result</th>
+                    <th>Compiled At</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if history %}
+                    {% for item in history %}
+                    <tr id="history-row-{{ item.id }}">
+                        <td class="expression-cell">
+                            <code>{{ item.expression }}</code>
+                        </td>
+                        <td>
+                            <span class="history-result">{{ item.result }}</span>
+                        </td>
+                        <td>
+                            <span class="history-time">{{ item.timestamp }}</span>
+                        </td>
+                        <td>
+                            <button class="btn btn-secondary btn-sm" onclick="reloadHistoryItem({{ item.id }})">
+                                Load IDE
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr id="no-history-row">
+                        <td colspan="4" class="no-data-cell">
+                            No compilation history found. Compile some expressions to see history.
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    function reloadHistoryItem(id) {
+        localStorage.setItem('compilerx_load_id', id);
+        window.location.href = "{{ url_for('compiler_page') }}";
+    }
+
+    document.getElementById('clear-history-btn').addEventListener('click', () => {
+        if (confirm('Are you sure you want to clear all compilation history? This cannot be undone.')) {
+            fetch('/api/history/clear', { method: 'POST' })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        const tbody = document.querySelector('.history-table tbody');
+                        tbody.innerHTML = `
+                            <tr>
+                                <td colspan="4" class="no-data-cell">
+                                    No compilation history found. Compile some expressions to see history.
+                                </td>
+                            </tr>
+                        `;
+                        localStorage.setItem('compilerx_compile_count', '0');
+                        alert('History cleared successfully!');
+                    }
+                });
+        }
+    });
+</script>
+{% endblock %}
